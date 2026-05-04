@@ -1,0 +1,46 @@
+{
+  "name": "runcor-goals",
+  "version": "0.1.0",
+  "description": "Discovered hierarchical intention stack (Purpose/Objective/Initiative) for AI agents — strategy-decay, dialectic-driven discovery, pressure-signal output. Standalone sibling in the runcor family.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE", "CLAUDE.md"],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "keywords": ["agent", "goals", "intention", "strategy", "discovery", "runcor"],
+  "author": "runcor <hello@runcor.ai>",
+  "license": "MIT",
+  "homepage": "https://runcor.ai",
+  "repository": { "type": "git", "url": "https://github.com/runcor-ai/runcor-goals.git" },
+  "bugs": { "url": "https://github.com/runcor-ai/runcor-goals/issues" },
+  "engines": { "node": ">=20.6.0" },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0"
+  },
+  "peerDependencies": {
+    "runcor-dialectic": ">=0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "runcor-dialectic": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^20.14.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

@@ -1,50 +1,54 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+==================
+Version change: 0.0.0 → 1.0.0 (initial ratification)
+-->
+
+# runcor-goals Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Standalone Sibling First (NON-NEGOTIABLE)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+`runcor-goals` MUST be a standalone Node.js package. No modifications to other runcor siblings.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Discovered, Not Seeded (NON-NEGOTIABLE)
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Goals are DISCOVERED by the agent through dialectic-driven reflection on its activity, not seeded by the founder. Even Purpose (the topmost level) is discoverable. The library's API exposes:
+- `propose()` — dialectic generates candidate goals from recent activity
+- `accept()` — operator/agent ratifies a candidate as an active goal
+- NO direct `setGoal()` for top-level Purpose (must come through propose+accept)
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+The seed is what comes from outside the goal stack: Laws + Environment + Budget + Drives. Goals emerge from acting under those.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Rationale: From AGI-harness commitment 2026-05-03 — "Purpose is discovered (not seeded). Seed = Laws + Environment + Budget + Drives." Auto-seeding goals from a config bypasses the discovery loop and freezes the agent into a config-time worldview.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Strategy-Decay (NON-NEGOTIABLE)
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Strategies (and goals at all levels) MUST decay if not reinforced. Each goal carries `lastReinforcedCycle` — when (currentCycle - lastReinforcedCycle) > the goal's cadence, intensity drops. Goals that drop below `retirementThreshold` are retired automatically.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Rationale: From `runcor.ai/lessons-learned-1/` — "Strategic Drift Detection — decay for strategies." The 16-day experiment's CEO locked into "customer success focus" Day 3 and never re-evaluated. Strategies need lifecycle rules analogous to runcor-memory's M-formula: disuse-decay AND misuse-decay.
+
+### IV. Hierarchical (Purpose / Objective / Initiative)
+
+Three explicit levels:
+- **Purpose** — long-term reason the agent exists in this environment
+- **Objective** — multi-cycle aim that serves the Purpose
+- **Initiative** — concrete short-term effort that serves an Objective
+
+Each level has different cadence semantics (Purpose decays slowest, Initiative fastest). Goals at lower levels MUST reference a parent.
+
+### V. Pressure Mechanism, Not Auto-Action
+
+The library produces a `GoalStackPressure` object (current goals, dominant goal, decay status) for prompt injection. It does NOT call agents, fire actions, or auto-pursue goals. The consumer's runtime decides what to do.
+
+## Quality Gates
+
+- Vitest, ≥80% coverage on `src/`, 100% on `src/decay.ts`
+- TypeScript strict mode
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Standard semver amendments via `specs/NNN-amendment-...`.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-05-04

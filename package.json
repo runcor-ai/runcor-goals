@@ -1,7 +1,7 @@
 {
   "name": "runcor-goals",
-  "version": "0.1.0",
-  "description": "Discovered hierarchical intention stack (Purpose/Objective/Initiative) for AI agents — strategy-decay, dialectic-driven discovery, pressure-signal output. Standalone sibling in the runcor family.",
+  "version": "0.2.0",
+  "description": "Discovered hierarchical intention stack (Purpose/Objective/Initiative) for AI agents — strategy-decay, dialectic-driven discovery, pressure-signal output. v0.2.0 adds optional MemoryRecorder injection (V2-002 FR-016) for dual-write to runcor-memory. Standalone sibling in the runcor family.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

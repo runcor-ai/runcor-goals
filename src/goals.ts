@@ -11,6 +11,7 @@ import type {
   GoalLevel,
   GoalStackPressure,
   GoalsOptions,
+  MemoryRecorder,
   ProposeInput,
   ReinforceOptions,
 } from './types.js';
@@ -20,11 +21,27 @@ const DEFAULT_DB_PATH = './.runcor-goals.db';
 export class Goals {
   private db: Database.Database;
   private store: GoalStore;
+  private memory?: MemoryRecorder;
 
   constructor(options: GoalsOptions = {}) {
     this.db = new Database(options.dbPath ?? DEFAULT_DB_PATH);
     this.db.pragma('journal_mode = WAL');
     this.store = new GoalStore(this.db);
+    this.memory = options.memory;
+  }
+
+  /**
+   * Mirror a goal event to the injected MemoryRecorder. No-op when memory is absent.
+   * Errors are swallowed (logged via console.warn) — memory writes are best-effort.
+   */
+  private recordToMemory(content: string, tags: string[], R: number): Promise<void> {
+    if (!this.memory) return Promise.resolve();
+    return Promise.resolve(this.memory.record(content, { tags, R, source: 'runcor-goals' }))
+      .then(() => undefined)
+      .catch((err) => {
+        // eslint-disable-next-line no-console
+        console.warn(`[runcor-goals] memory.record failed:`, err instanceof Error ? err.message : err);
+      });
   }
 
   /** Propose candidate goals via dialectic. Returns candidates; consumer accepts. */
@@ -45,7 +62,16 @@ export class Goals {
     };
     if (candidate.parentId !== undefined) goal.parentId = candidate.parentId;
     if (candidate.satisfactionCondition !== undefined) goal.satisfactionCondition = candidate.satisfactionCondition;
-    return this.store.add(goal).id;
+    const added = this.store.add(goal);
+
+    // V2-002 dual-write: surface accepted goals to V2's MemoryRecall layer.
+    void this.recordToMemory(
+      `Goal accepted (${added.level}): "${added.text}" (id=${added.id}${added.parentId ? `, parent=${added.parentId}` : ''})`,
+      ['goal', `level:${added.level}`, `goal_id:${added.id}`, 'goal_proposal', 'status:accepted'],
+      0.7,
+    );
+
+    return added.id;
   }
 
   /** Reinforce a goal — bumps intensity and updates lastReinforcedCycle. */
@@ -54,6 +80,15 @@ export class Goals {
     if (!g || g.retiredAt !== undefined) return false;
     const newIntensity = reinforceIntensity(g);
     this.store.reinforce(id, newIntensity, options.currentCycle);
+
+    // V2-002 dual-write: record reinforcement event for the MemoryRecall layer.
+    const evidence = options.evidence ? ` — ${options.evidence}` : '';
+    void this.recordToMemory(
+      `Goal reinforced (${g.level}, intensity ${newIntensity.toFixed(2)}): "${g.text}" (id=${id}, cycle=${options.currentCycle})${evidence}`,
+      ['goal', `level:${g.level}`, `goal_id:${id}`, 'goal_reinforced'],
+      0.5,
+    );
+
     return true;
   }
 
@@ -67,6 +102,13 @@ export class Goals {
       if (newIntensity < g.retirementThreshold) {
         this.store.retire(g.id, new Date().toISOString());
         retired++;
+
+        // V2-002 dual-write: record retirement event.
+        void this.recordToMemory(
+          `Goal retired (${g.level}, intensity dropped to ${newIntensity.toFixed(2)}): "${g.text}" (id=${g.id})`,
+          ['goal', `level:${g.level}`, `goal_id:${g.id}`, 'goal_retired'],
+          0.4,
+        );
       } else if (newIntensity !== g.intensity) {
         this.store.updateIntensity(g.id, newIntensity);
       }

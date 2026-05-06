@@ -37,6 +37,28 @@ export interface DialecticLike {
 export interface GoalsOptions {
   /** Local SQLite path. Default `./.runcor-goals.db`. */
   dbPath?: string;
+  /**
+   * Optional MemoryRecorder injection (V2-002 FR-016). When provided, every accept(),
+   * reinforce(), and retirement event is ALSO written to the recorder so V2's MemoryRecall
+   * layer can surface goal-stack changes via tags `['goal', 'level:<level>', 'goal_id:<id>']`
+   * and `['goal_proposal', 'status:accepted']`.
+   *
+   * The local SQLite store remains the authoritative source for goal queries (active,
+   * activeByLevel, get, stack). This is dual-write, not a replacement. When memory is
+   * absent, behavior is unchanged from v0.1.x.
+   */
+  memory?: MemoryRecorder;
+}
+
+/**
+ * Minimal interface for writing goal-related events into a memory store. Compatible with
+ * `runcor-memory.MemorySystem.record(...)` without requiring an import on runcor-memory.
+ */
+export interface MemoryRecorder {
+  record(
+    content: string,
+    options?: { tags?: string[]; R?: number; source?: string },
+  ): Promise<unknown>;
 }
 
 export interface ProposeInput {

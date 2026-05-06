@@ -15,4 +15,6 @@ export type {
   ProposeInput,
   AcceptOptions,
   ReinforceOptions,
+  // V2-002 memory injection (T035):
+  MemoryRecorder,
 } from './types.js';
